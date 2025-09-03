@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
         'process.env.SUPABASE_URL': JSON.stringify(env.SUPABASE_URL),
         'process.env.SUPABASE_ANON_KEY': JSON.stringify(env.SUPABASE_ANON_KEY)
       },
+      envPrefix: ['VITE_', 'SUPABASE_', 'GEMINI_'],
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
