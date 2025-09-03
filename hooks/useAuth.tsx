@@ -77,8 +77,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       
       console.log('✅ App data loaded and synced to localStorage')
-      // Force page reload to use new data
-      window.location.reload()
     } catch (error) {
       console.error('❌ Error loading app data:', error)
     }
