@@ -98,7 +98,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           permissions: []
         }
         setUser(appUser)
-        loadAppData() // Load data when user is authenticated
+        // Load data in background, don't block authentication
+        loadAppData().catch(error => {
+          console.warn('❌ Background data loading failed:', error)
+        })
       }
       setIsLoading(false)
     })
@@ -119,7 +122,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         setUser(appUser)
         
         if (event === 'SIGNED_IN') {
-          await loadAppData() // Load data on sign in
+          // Load data in background, don't block authentication
+          loadAppData().catch(error => {
+            console.warn('❌ Background data loading failed:', error)
+          })
         }
       } else {
         setUser(null)
