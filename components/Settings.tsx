@@ -313,7 +313,7 @@ const Settings: React.FC<SettingsProps> = ({ profile, setProfile, transactions, 
     const handleGalleryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
             const files = Array.from(e.target.files);
-            const base64Promises = files.map(file => toBase64(file));
+            const base64Promises = files.map((file: File) => toBase64(file));
             const base64Images = await Promise.all(base64Promises);
             setProfile(prev => ({
                 ...prev,

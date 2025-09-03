@@ -18,11 +18,11 @@ const SOPManagement: React.FC<SOPProps> = ({ sops, setSops, profile, showNotific
 
     const initialFormState = {
         title: '',
-        category: profile.sopCategories[0] || '',
+        category: (profile.sopCategories && profile.sopCategories[0]) || '',
         content: '',
     };
     const [formData, setFormData] = useState(initialFormState);
-    const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set(profile.sopCategories));
+    const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set(profile.sopCategories || []));
 
     const handleOpenModal = (mode: 'add' | 'edit' | 'view', sop?: types.SOP) => {
         setModalMode(mode);

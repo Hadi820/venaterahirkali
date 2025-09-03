@@ -61,7 +61,7 @@ const Packages: React.FC<PackagesProps> = ({ packages, setPackages, addOns, setA
 
   const packagesByCategory = useMemo(() => {
     const grouped: Record<string, Package[]> = {};
-    for (const pkg of packages) {
+    for (const pkg of (packages || [])) {
         const category = pkg.category || 'Tanpa Kategori';
         if (!grouped[category]) {
             grouped[category] = [];
@@ -272,8 +272,8 @@ const Packages: React.FC<PackagesProps> = ({ packages, setPackages, addOns, setA
                                             <p className="text-xs text-brand-text-secondary mb-3">Waktu Pengerjaan: {pkg.processingTime}</p>
                                             <div className="text-sm space-y-2 flex-grow">
                                                 {(pkg.photographers || pkg.videographers) && <div><h5 className="font-semibold text-brand-text-primary text-xs uppercase tracking-wider mb-1">Tim</h5><p className="text-brand-text-secondary">{[pkg.photographers, pkg.videographers].filter(Boolean).join(' & ')}</p></div>}
-                                                {pkg.digitalItems.length > 0 && <div><h5 className="font-semibold text-brand-text-primary text-xs uppercase tracking-wider mb-1">Digital</h5><ul className="list-disc list-inside text-brand-text-secondary">{pkg.digitalItems.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
-                                                {pkg.physicalItems.length > 0 && <div><h5 className="font-semibold text-brand-text-primary text-xs uppercase tracking-wider mb-1">Fisik</h5><ul className="list-disc list-inside text-brand-text-secondary">{pkg.physicalItems.map((item, i) => <li key={i}>{item.name}</li>)}</ul></div>}
+                                                {(pkg.digitalItems || []).length > 0 && <div><h5 className="font-semibold text-brand-text-primary text-xs uppercase tracking-wider mb-1">Digital</h5><ul className="list-disc list-inside text-brand-text-secondary">{(pkg.digitalItems || []).map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+                                                {(pkg.physicalItems || []).length > 0 && <div><h5 className="font-semibold text-brand-text-primary text-xs uppercase tracking-wider mb-1">Fisik</h5><ul className="list-disc list-inside text-brand-text-secondary">{(pkg.physicalItems || []).map((item, i) => <li key={i}>{item.name}</li>)}</ul></div>}
                                             </div>
                                             <div className="flex gap-2 mt-4 pt-4 border-t border-brand-border">
                                                 <button onClick={() => handlePackageEdit(pkg)} className="button-secondary flex-1 text-sm">Edit</button>

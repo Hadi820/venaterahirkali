@@ -21,11 +21,11 @@ const eventTypeColors: { [key: string]: string } = {
 };
 
 const getEventColor = (event: Project, profile: Profile) => {
-    const isInternalEvent = profile.eventTypes.includes(event.projectType);
+    const isInternalEvent = (profile.eventTypes || []).includes(event.projectType);
     if (isInternalEvent) {
         return eventTypeColors[event.projectType] || '#64748b';
     }
-    return profile.projectStatusConfig.find(s => s.name === event.status)?.color || '#64748b';
+    return (profile.projectStatusConfig || []).find(s => s.name === event.status)?.color || '#64748b';
 };
 
 // --- SUB-COMPONENTS ---
@@ -61,7 +61,7 @@ const CalendarSidebar: React.FC<CalendarSidebarProps> = ({ profile, isClientProj
                 <input type="checkbox" className="h-4 w-4 rounded" checked={isClientProjectVisible} onChange={(e) => onClientFilterChange(e.target.checked)} style={{accentColor: '#ef4444'}} />
                 <span className="ml-2 text-sm font-medium text-brand-text-light">Proyek Klien</span>
             </label>
-            {profile.eventTypes.map(type => (
+            {(profile.eventTypes || []).map(type => (
                  <label key={type} className="flex items-center p-2 rounded-lg hover:bg-brand-bg cursor-pointer">
                      <input type="checkbox" className="h-4 w-4 rounded" checked={visibleEventTypes.has(type)} onChange={() => onEventTypeFilterChange(type)} style={{accentColor: eventTypeColors[type] || '#94a3b8'}}/>
                      <span className="w-2 h-2 rounded-full ml-2" style={{backgroundColor: eventTypeColors[type] || '#94a3b8'}}></span>

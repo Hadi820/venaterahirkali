@@ -41,7 +41,7 @@ const getSubStatusText = (project: Project): string => {
 };
 
 const getStatusColor = (status: string, config: ProjectStatusConfig[]): string => {
-    const statusConfig = config.find(c => c.name === status);
+    const statusConfig = (config || []).find(c => c.name === status);
     return statusConfig ? statusConfig.color : '#64748b'; // slate-500 default
 };
 
@@ -301,7 +301,7 @@ const ProjectAnalytics: React.FC<{
         }, {} as Record<string, number>);
 
         return Object.entries(statusCounts).map(([label, value]) => {
-            const config = projectStatusConfig.find(s => s.name === label);
+            const config = (projectStatusConfig || []).find(s => s.name === label);
             return {
                 label,
                 value,
@@ -666,7 +666,7 @@ const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ selectedProject
     
     if (!selectedProject) return null;
 
-    const allSubStatusesForCurrentStatus = selectedProject.customSubStatuses || profile.projectStatusConfig.find(s => s.name === selectedProject.status)?.subStatuses || [];
+    const allSubStatusesForCurrentStatus = selectedProject.customSubStatuses || (profile.projectStatusConfig || []).find(s => s.name === selectedProject.status)?.subStatuses || [];
 
     return (
         <div>
@@ -766,7 +766,7 @@ const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ selectedProject
                                 <div className="p-4 bg-brand-bg rounded-lg">
                                     <h5 className="font-semibold text-brand-text-primary text-sm mb-2">Output Digital</h5>
                                     {(() => {
-                                        const pkg = packages.find(p => p.id === selectedProject.packageId);
+                                        const pkg = (packages || []).find(p => p.id === selectedProject.packageId);
                                         if (!pkg || pkg.digitalItems.length === 0) {
                                             return <p className="text-sm text-brand-text-secondary italic">Tidak ada item digital.</p>;
                                         }
@@ -920,7 +920,7 @@ const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ selectedProject
                                             <span>Deadline: {new Date(rev.deadline).toLocaleDateString('id-ID')}</span>
                                         </div>
                                         <p className="text-sm"><strong className="text-brand-text-secondary">Admin:</strong> {rev.adminNotes}</p>
-                                        <p className="text-sm mt-1"><strong className="text-brand-text-secondary">Freelancer ({teamMembers.find(t => t.id === rev.freelancerId)?.name || 'N/A'}):</strong> {rev.freelancerNotes || '-'}</p>
+                                        <p className="text-sm mt-1"><strong className="text-brand-text-secondary">Freelancer ({(teamMembers || []).find(t => t.id === rev.freelancerId)?.name || 'N/A'}):</strong> {rev.freelancerNotes || '-'}</p>
                                         {rev.driveLink && <p className="text-sm mt-1"><strong className="text-brand-text-secondary">Link Hasil:</strong> <a href={rev.driveLink} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">Buka Tautan</a></p>}
                                         <button onClick={() => handleShareRevisionLink(rev)} className="text-xs font-semibold text-brand-accent hover:underline mt-2">Bagikan Tautan Revisi</button>
                                     </div>
@@ -976,7 +976,7 @@ const ConfirmationModal: React.FC<{
     const [recipientId, setRecipientId] = useState<string>('');
     const [message, setMessage] = useState('');
 
-    const client = useMemo(() => clients.find(c => c.id === project.clientId), [clients, project.clientId]);
+    const client = useMemo(() => (clients || []).find(c => c.id === project.clientId), [clients, project.clientId]);
 
     useEffect(() => {
         if (client) {
@@ -992,7 +992,7 @@ const ConfirmationModal: React.FC<{
             recipientName = client.name;
         } else if (recipientId.startsWith('freelancer-')) {
             const memberId = recipientId.split('-')[1];
-            recipientName = project.team.find(t => t.memberId === memberId)?.name || '[Freelancer]';
+            recipientName = (project.team || []).find(t => t.memberId === memberId)?.name || '[Freelancer]';
         }
 
         const initialMessage = `✨ *Konfirmasi Tugas Proyek* ✨
@@ -1047,7 +1047,7 @@ Salam hangat,
             phoneNumber = client.phone;
         } else if (recipientId.startsWith('freelancer-')) {
             const memberId = recipientId.split('-')[1];
-            phoneNumber = teamMembers.find(t => t.id === memberId)?.phone || '';
+            phoneNumber = (teamMembers || []).find(t => t.id === memberId)?.phone || '';
         }
 
         if (phoneNumber) {
@@ -1124,7 +1124,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
         clientName: '',
         projectType: '',
         packageName: '',
-        status: profile.projectStatusConfig.find(s => s.name === 'Persiapan')?.name || profile.projectStatusConfig[0]?.name || '',
+        status: (profile.projectStatusConfig || []).find(s => s.name === 'Persiapan')?.name || (profile.projectStatusConfig && profile.projectStatusConfig[0]?.name) || '',
         activeSubStatuses: [],
         customSubStatuses: [] as SubStatusConfig[],
         location: '',
@@ -1172,7 +1172,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
 
     useEffect(() => {
         if (initialAction && initialAction.type === 'VIEW_PROJECT_DETAILS' && initialAction.id) {
-            const projectToView = projects.find(p => p.id === initialAction.id);
+            const projectToView = (projects || []).find(p => p.id === initialAction.id);
             if (projectToView) {
                 handleOpenDetailModal(projectToView);
             }
@@ -1236,7 +1236,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
                     items: unpaidTeamCostsList.map(p => ({
                         id: p.id,
                         primary: p.teamMemberName,
-                        secondary: `Proyek: ${projects.find(proj => proj.id === p.projectId)?.projectName || 'N/A'}`,
+                        secondary: `Proyek: ${(projects || []).find(proj => proj.id === p.projectId)?.projectName || 'N/A'}`,
                         value: p.fee
                     })),
                     total: unpaidTeamCostsList.reduce((sum, p) => sum + p.fee, 0)
@@ -1273,8 +1273,8 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
         setFormMode(mode);
         if (mode === 'edit' && project) {
             const { addOns, paymentStatus, amountPaid, totalCost, progress, packageId, dpProofUrl, ...operationalData } = project;
-            const pkg = packages.find(p => p.id === project.packageId);
-            const statusConfig = profile.projectStatusConfig.find(s => s.name === project.status);
+            const pkg = (packages || []).find(p => p.id === project.packageId);
+            const statusConfig = (profile.projectStatusConfig || []).find(s => s.name === project.status);
             const subStatuses = project.customSubStatuses ?? statusConfig?.subStatuses ?? [];
 
             setFormData({
@@ -1314,7 +1314,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
             if (name === 'status') {
                 newState.activeSubStatuses = [];
                 // When status changes, populate customSubStatuses from the new status template
-                const statusConfig = profile.projectStatusConfig.find(s => s.name === value);
+                const statusConfig = (profile.projectStatusConfig || []).find(s => s.name === value);
                 newState.customSubStatuses = statusConfig?.subStatuses || [];
                 if (value !== 'Dikirim') {
                     newState.shippingDetails = '';
@@ -1337,7 +1337,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, setProjects, clien
 
     const handleClientChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const clientId = e.target.value;
-        const client = clients.find(c => c.id === clientId);
+        const client = (clients || []).find(c => c.id === clientId);
         if (client) {
             setFormData(prev => ({
                 ...prev,

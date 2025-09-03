@@ -42,9 +42,9 @@ export const Assets: React.FC<AssetsProps> = ({ assets, setAssets, profile, show
     const [formData, setFormData] = useState(emptyFormState);
 
     const stats = useMemo(() => {
-        const totalValue = assets.reduce((sum, a) => sum + a.purchasePrice, 0);
-        const inUseCount = assets.filter(a => a.status === AssetStatus.IN_USE).length;
-        const maintenanceCount = assets.filter(a => a.status === AssetStatus.MAINTENANCE).length;
+        const totalValue = (assets || []).reduce((sum, a) => sum + a.purchasePrice, 0);
+        const inUseCount = (assets || []).filter(a => a.status === AssetStatus.IN_USE).length;
+        const maintenanceCount = (assets || []).filter(a => a.status === AssetStatus.MAINTENANCE).length;
         return { totalValue, inUseCount, maintenanceCount };
     }, [assets]);
 
@@ -62,7 +62,7 @@ export const Assets: React.FC<AssetsProps> = ({ assets, setAssets, profile, show
             setSelectedAsset(null);
             setFormData({
                 ...emptyFormState,
-                category: profile.assetCategories[0] || '',
+                category: (profile.assetCategories && profile.assetCategories[0]) || '',
             });
         }
         setIsModalOpen(true);
