@@ -172,7 +172,7 @@ const RecentTransactionsWidget: React.FC<{ transactions: Transaction[] }> = ({ t
 
 
 const CardWidget: React.FC<{ card: Card }> = ({ card }) => {
-    const isLight = card.colorGradient.includes('slate-100');
+    const isLight = card.colorGradient?.includes('slate-100') || false;
     const textColor = isLight ? 'text-slate-800' : 'text-white';
     
     return (
@@ -198,7 +198,7 @@ const MyCardsWidget: React.FC<{ cards: Card[], handleNavigation: (view: ViewType
             <button onClick={() => handleNavigation(ViewType.FINANCE)} className="text-sm font-semibold text-brand-accent hover:underline">Kelola Kartu &rarr;</button>
         </div>
         <div className="flex gap-4 overflow-x-auto pb-2 -m-2 p-2">
-            {cards.map(card => <CardWidget key={card.id} card={card} />)}
+            {(cards || []).map(card => <CardWidget key={card.id} card={card} />)}
         </div>
     </div>
 );
@@ -239,12 +239,12 @@ const UpcomingCalendarWidget: React.FC<{ projects: Project[], handleNavigation: 
 }
 
 const ProjectStatusWidget: React.FC<{ projects: Project[], projectStatusConfig: ProjectStatusConfig[], handleNavigation: (view: ViewType) => void }> = ({ projects, projectStatusConfig, handleNavigation }) => {
-    const statusOrder = projectStatusConfig.map(s => s.name).filter(name => name !== 'Selesai' && name !== 'Dibatalkan');
+    const statusOrder = (projectStatusConfig || []).map(s => s.name).filter(name => name !== 'Selesai' && name !== 'Dibatalkan');
 
     const statusCounts = useMemo(() => {
         return statusOrder.map(statusName => {
-            const count = projects.filter(p => p.status === statusName).length;
-            const config = projectStatusConfig.find(s => s.name === statusName);
+            const count = (projects || []).filter(p => p.status === statusName).length;
+            const config = (projectStatusConfig || []).find(s => s.name === statusName);
             return {
                 name: statusName,
                 count: count,
@@ -276,8 +276,8 @@ const ProjectStatusWidget: React.FC<{ projects: Project[], projectStatusConfig: 
 };
 
 const LeadsSummaryWidget: React.FC<{ leads: Lead[]; handleNavigation: (view: ViewType) => void }> = ({ leads, handleNavigation }) => {
-    const newLeadsThisMonth = leads.filter(l => new Date(l.date).getMonth() === new Date().getMonth() && new Date(l.date).getFullYear() === new Date().getFullYear()).length;
-    const convertedLeads = leads.filter(l => l.status === LeadStatus.CONVERTED).length;
+    const newLeadsThisMonth = (leads || []).filter(l => new Date(l.date).getMonth() === new Date().getMonth() && new Date(l.date).getFullYear() === new Date().getFullYear()).length;
+    const convertedLeads = (leads || []).filter(l => l.status === LeadStatus.CONVERTED).length;
     const conversionRate = leads.length > 0 ? (convertedLeads / leads.length) * 100 : 0;
     
     const SmallStat: React.FC<{icon: React.ReactNode; title: string; value: string;}> = ({icon, title, value}) => (
@@ -424,7 +424,7 @@ const Dashboard: React.FC<DashboardProps> = ({ projects, clients, transactions, 
                          <div className="space-y-4">
                             <h4 className="font-semibold text-gradient border-b border-brand-border pb-2">Kartu & Tunai</h4>
                             <div className="space-y-3">
-                                {cards.map(card => (
+                                {(cards || []).map(card => (
                                     <div key={card.id} className="p-3 bg-brand-bg rounded-lg flex justify-between items-center">
                                         <p className="font-semibold text-brand-text-light">{card.bankName} {card.id !== 'CARD_CASH' ? `**** ${card.lastFourDigits}` : '(Tunai)'}</p>
                                         <p className="font-semibold text-brand-text-light">{formatCurrency(card.balance)}</p>
